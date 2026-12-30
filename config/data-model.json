@@ -1,0 +1,51 @@
+{
+  "project": "拾光·校园失物招领",
+  "version": "1.0.0",
+  "description": "低代码平台数据模型配置说明。运行时演示版以 data/seed.json 与浏览器 localStorage 作为同构数据存储。",
+  "entities": [
+    {
+      "name": "notice",
+      "label": "启事",
+      "primaryKey": "id",
+      "fields": [
+        { "name": "id", "label": "启事编号", "type": "自动编号", "rule": "N001 起顺序编号" },
+        { "name": "type", "label": "启事类型", "type": "单选", "options": ["lost", "found"], "required": true },
+        { "name": "title", "label": "标题", "type": "单行文本", "required": true, "rule": "2～30 个字符" },
+        { "name": "category", "label": "物品类别", "type": "单选", "required": true, "options": ["生活用品", "电子数码", "证件卡片", "书籍资料", "钥匙锁具", "箱包配饰", "其他"] },
+        { "name": "location", "label": "地点", "type": "单选", "required": true, "options": ["图书馆", "第一教学楼", "第二教学楼", "运动场", "食堂", "宿舍楼", "其他"] },
+        { "name": "eventDate", "label": "丢失或拾到时间", "type": "日期时间", "required": true, "rule": "不得晚于当前时间" },
+        { "name": "features", "label": "物品特征", "type": "多选标签", "required": true, "rule": "1～5 个，用于匹配打分和认领核对" },
+        { "name": "description", "label": "详细描述", "type": "多行文本", "required": true, "rule": "10～200 个字符" },
+        { "name": "contact", "label": "联系方式", "type": "手机号", "required": true, "rule": "11 位大陆手机号；默认打码展示" },
+        { "name": "reporter", "label": "发布人", "type": "成员字段", "required": true, "rule": "取自当前登录用户，禁止手工伪造" },
+        { "name": "status", "label": "启事状态", "type": "状态字段", "options": ["open", "closed"], "default": "open" },
+        { "name": "createdAt", "label": "发布时间", "type": "日期时间", "default": "当前时间" }
+      ]
+    },
+    {
+      "name": "claim",
+      "label": "认领申请",
+      "primaryKey": "id",
+      "fields": [
+        { "name": "id", "label": "认领编号", "type": "自动编号", "rule": "C001 起顺序编号" },
+        { "name": "noticeId", "label": "关联启事", "type": "关联记录", "required": true, "relation": "notice.id（多条认领对应一条招领启事）" },
+        { "name": "claimant", "label": "申请人", "type": "成员字段", "required": true, "rule": "取自当前登录用户" },
+        { "name": "contact", "label": "申请人手机号", "type": "手机号", "required": true },
+        { "name": "proof", "label": "认领凭证", "type": "多行文本", "required": true, "rule": "至少 8 个字符，仅管理员和发布者可见" },
+        { "name": "status", "label": "审核状态", "type": "状态字段", "options": ["pending", "approved", "rejected"], "default": "pending" },
+        { "name": "submittedAt", "label": "提交时间", "type": "日期时间", "default": "当前时间" },
+        { "name": "reviewedAt", "label": "审核时间", "type": "日期时间" },
+        { "name": "reviewNote", "label": "审核意见", "type": "单行文本" }
+      ]
+    }
+  ],
+  "relations": [
+    { "from": "claim.noticeId", "to": "notice.id", "cardinality": "多对一", "deleteRule": "禁止删除仍有认领记录的启事" },
+    { "from": "notice.reporter", "to": "user.name", "cardinality": "多对一", "note": "演示版使用姓名模拟登录用户" },
+    { "from": "claim.claimant", "to": "user.name", "cardinality": "多对一", "note": "演示版使用姓名模拟登录用户" }
+  ],
+  "derivedData": [
+    { "name": "matchCandidates", "label": "疑似匹配", "type": "计算视图", "rule": "见 config/matching-rules.json，不落库，按需计算" },
+    { "name": "dashboard", "label": "数据看板", "type": "聚合视图", "rule": "现场统计 notice.status、类别、地点与 claim.status" }
+  ]
+}

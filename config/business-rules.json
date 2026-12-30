@@ -1,0 +1,47 @@
+{
+  "project": "拾光·校园失物招领",
+  "runtime": "assets/core.js（与页面无关的业务规则层）",
+  "workflows": {
+    "notice": {
+      "initial": "open",
+      "transitions": [
+        { "from": "open", "to": "closed", "trigger": "管理员审核通过一条待审核认领", "sideEffects": ["同一启事的其他 pending 认领自动改为 rejected", "记录 reviewedAt"] }
+      ]
+    },
+    "claim": {
+      "initial": "pending",
+      "transitions": [
+        { "from": "pending", "to": "approved", "trigger": "管理员审核通过" },
+        { "from": "pending", "to": "rejected", "trigger": "管理员审核驳回，或同一启事下另一条认领通过后自动驳回" }
+      ]
+    }
+  },
+  "validation": {
+    "title": { "min": 2, "max": 30, "required": true },
+    "description": { "min": 10, "max": 200, "required": true },
+    "contact": { "pattern": "^1[3-9]\\d{9}$", "required": true },
+    "eventDate": { "notAfter": "now + 5min", "hint": "允许少量时钟误差" },
+    "features": { "min": 1, "max": 5 },
+    "proof": { "min": 8 },
+    "claimGuards": ["仅 found 类型且 open 的启事可认领", "不能认领自己发布的启事", "同一用户同一启事只能存在一条 pending 申请"]
+  },
+  "matching": {
+    "threshold": 60,
+    "hardRules": ["双方必须为 open", "类型必须相反（lost ↔ found）", "类别必须相同", "至少有一个共同特征"],
+    "weights": [
+      { "item": "同类别", "score": 35, "note": "硬条件，同时计入基础分" },
+      { "item": "同地点", "score": 25, "note": "结构化地点完全相同" },
+      { "item": "时间接近", "score": 25, "buckets": [{ "withinHours": 24, "score": 25 }, { "withinHours": 72, "score": 18 }, { "withinHours": 168, "score": 8 }], "note": "取丢失/拾到事件时间差绝对值" },
+      { "item": "共同特征", "score": 15, "rule": "每个重合标签 +5，最高 +15" },
+      { "item": "颜色描述冲突", "score": -20, "rule": "双方都至少提供一个颜色标签，但没有重合颜色" }
+    ],
+    "level": [{ "min": 90, "label": "高度疑似" }, { "min": 70, "label": "较高疑似" }, { "min": 60, "label": "可参考" }],
+    "notes": ["匹配分只代表线索强度，不直接判定归属", "最终归属由管理员核对认领凭证后决定"]
+  },
+  "dashboard": {
+    "returnedRate": "closed / total × 100%，保留一位小数",
+    "pendingClaims": "claim.status == pending 的数量",
+    "categoryDistribution": "按 notice.category 分组计数，降序",
+    "locationDistribution": "按 notice.location 分组计数，降序"
+  }
+}
