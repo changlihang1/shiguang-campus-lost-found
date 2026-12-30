@@ -2,6 +2,12 @@
 
 《低代码开发实践》课程结课作品：一个面向校园失物招领场景的低代码风格 Web 应用演示包。核心想法是 **“先匹配、再认领、后结案”**：发布启事后自动计算疑似线索，失主用只有物主知道的信息提交认领凭证，管理员审核通过后自动结案。
 
+**在线体验：** https://shiguang-campus-lost-found.vercel.app/  
+**GitHub：** https://github.com/changlihang1/shiguang-campus-lost-found
+
+> 线上版部署在 Vercel，由 GitHub `main` 分支自动构建发布。  
+> 管理员演示入口：<https://shiguang-campus-lost-found.vercel.app/?role=admin#/review>
+
 ## 一、如何运行
 
 ### 方式 A：直接打开（无需安装）
@@ -68,6 +74,8 @@ python -m http.server 8765
 拾光校园失物招领_源代码与数据/
 ├─ index.html                    页面入口
 ├─ README.md                     本说明
+├─ vercel.json                   Vercel 静态部署与安全响应头配置
+├─ .gitignore                    Git 忽略规则
 ├─ assets/
 │  ├─ app.css                    页面样式
 │  ├─ core.js                    业务规则层（纯函数，可在 Node.js 测试）
